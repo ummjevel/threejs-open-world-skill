@@ -1,0 +1,5 @@
+# Cloudflare Pages 가 읽는 파일이다. 방문자에게는 보이지 않는다.
+/*
+  X-Robots-Tag: noindex
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

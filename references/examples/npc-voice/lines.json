@@ -1,0 +1,183 @@
+{
+ "_": "본보기다. 실제 파일에서 설정은 그대로 두고 대사는 10줄만 남겼다(실제는 249문장, 녹음 336개). 목소리 표와 대사 목록을 gen_voices.mjs · pack_voices.py · build_lines.mjs 가 읽는다. 대사의 글자는 게임의 말풍선과 똑같아야 한다(게임이 글자로 목소리를 찾는다). voices 의 키(f1 …)가 폴더 이름이 된다.",
+ "engine": {
+  "api": "speech",
+  "model": "tts-1-hd"
+ },
+ "model": "tts-1-hd",
+ "sample": "안녕하세요. 역은 저쪽으로 쭉 가시면 돼요.",
+ "sampleVoices": [
+  "alloy",
+  "fable",
+  "ash",
+  "coral",
+  "sage"
+ ],
+ "voices": {
+  "f1": {
+   "voice": "shimmer",
+   "style": "30대 직장인. 차분하고 또렷하게."
+  },
+  "f2": {
+   "voice": "nova",
+   "style": "20대 후반 직장인. 밝고 조금 빠르게."
+  },
+  "m1": {
+   "voice": "onyx",
+   "style": "30대 직장인. 낮고 차분하게."
+  },
+  "m2": {
+   "voice": "ash",
+   "style": "40대 직장인. 무뚝뚝하지만 예의 있게."
+  }
+ },
+ "defaultVoices": [
+  "f1",
+  "f2",
+  "m1",
+  "m2"
+ ],
+ "compare": {
+  "_": "엔진 비교 견본. node gen_voices.mjs --compare",
+  "style": "",
+  "texts": [
+   "안녕하세요. 역은 저쪽으로 쭉 가시면 돼요.",
+   "앗, 깜짝이야. 괜찮으세요?"
+  ],
+  "engines": [
+   {
+    "id": "realtime-2.1",
+    "api": "realtime",
+    "model": "gpt-realtime-2.1",
+    "voices": [
+     "marin",
+     "cedar",
+     "coral",
+     "ash"
+    ]
+   },
+   {
+    "id": "4o-mini-tts",
+    "api": "speech",
+    "model": "gpt-4o-mini-tts",
+    "voices": [
+     "marin",
+     "cedar",
+     "coral",
+     "ash"
+    ]
+   },
+   {
+    "id": "tts-1-hd",
+    "api": "speech",
+    "model": "tts-1-hd",
+    "voices": [
+     "nova",
+     "onyx",
+     "shimmer",
+     "echo"
+    ]
+   },
+   {
+    "id": "supertonic-3",
+    "api": "local",
+    "model": "supertonic-3",
+    "voices": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "M1",
+     "M2",
+     "M3",
+     "M4",
+     "M5"
+    ]
+   }
+  ]
+ },
+ "lines": [
+  {
+   "id": "bump_01",
+   "text": "아, 죄송합니다.",
+   "style": "갑자기 부딪혀서 놀란 듯 짧게.",
+   "pack": "life"
+  },
+  {
+   "id": "bump_02",
+   "text": "앗, 깜짝이야.",
+   "style": "갑자기 부딪혀서 놀란 듯 짧게.",
+   "pack": "life"
+  },
+  {
+   "id": "queue_02",
+   "text": "오늘은 줄이 기네.",
+   "style": "줄을 서서 혼잣말하듯.",
+   "pack": "life"
+  },
+  {
+   "id": "rain_01",
+   "text": "우산 안 가져왔는데.",
+   "style": "혼잣말하듯 작게.",
+   "pack": "life"
+  },
+  {
+   "id": "phone_01",
+   "text": "어, 지금 편의점 앞이야.",
+   "style": "전화 통화하듯 편하게.",
+   "pack": "life"
+  },
+  {
+   "id": "talk_huh",
+   "text": "네?",
+   "style": "누가 불러서 돌아보며 짧게 되묻는다.",
+   "pack": "talk"
+  },
+  {
+   "id": "talk_hi_am_f1",
+   "text": "안녕하세요. 좋은 아침이에요.",
+   "style": "거리의 행인. 아침에 낯선 사람이 말을 걸어서 인사한다. 차분하고 공손하게.",
+   "voices": [
+    "f1"
+   ],
+   "pack": "talk"
+  },
+  {
+   "id": "talk_hi_am_f2",
+   "text": "어, 안녕하세요! 아침부터 부지런하시네요.",
+   "style": "거리의 행인. 아침에 낯선 사람이 말을 걸어서 인사한다. 밝고 빠르게, 말이 많은 사람처럼.",
+   "voices": [
+    "f2"
+   ],
+   "pack": "talk"
+  },
+  {
+   "id": "talk_hi_am_m1",
+   "text": "네, 안녕하십니까.",
+   "style": "거리의 행인. 아침에 낯선 사람이 말을 걸어서 인사한다. 낮고 차분하게.",
+   "voices": [
+    "m1"
+   ],
+   "pack": "talk"
+  },
+  {
+   "id": "talk_hi_am_m2",
+   "text": "네. 무슨 일이요.",
+   "style": "거리의 행인. 아침에 낯선 사람이 말을 걸어서 인사한다. 무뚝뚝하게, 짧게 끊어서.",
+   "voices": [
+    "m2"
+   ],
+   "pack": "talk"
+  }
+ ],
+ "supertonic": {
+  "_": "Supertonic 3 으로 전체를 만들 때의 목소리 배정(gen_supertonic.py --all). 견본을 듣고 정한다",
+  "voices": {
+   "f1": "F1",
+   "f2": "F2",
+   "m1": "M1",
+   "m2": "M2"
+  }
+ }
+}

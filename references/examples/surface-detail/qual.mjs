@@ -1,0 +1,7 @@
+// 화질 세 단계 × 월드 × 날씨: 셰이더 오류와 검은 화면이 없는지
+import { setup } from './lib.mjs'; import fs from 'fs';
+export default async ({ p, ev }) => { await setup(p, ev); fs.mkdirSync('shots/qual', { recursive: true });
+  await ev(async () => { const st = document.createElement('style'); st.textContent = 'body > *:not(#gl) { opacity: 0 !important; }'; document.head.appendChild(st); __ms.startCourse('free'); tick(5); window.C_ = await import('http://x/core.js'); });
+  for (const q of [0, 1, 2]) for (const [w, h, wx] of [['osm', 13, 'clear'], ['osm', 21, 'rain'], ['osm', 12, 'snow'], ['osm', 5.7, 'fog'], ['f11', 10, 'partly'], ['f11', 21, 'rain'], ['street', 20.5, 'rain']]) {
+    const m = await ev(async ([q, w, h, wx]) => { C_.setQuality(q); if (__g.cur.key !== w) __g.go(w); __g.setHour(h); __wx.setWeather(wx, 0); __g.sim(wx === 'rain' || wx === 'snow' ? 1200 : 10, 1 / 30); __g.step(3, 1 / 60); const gl = C_.renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, b = new Uint8Array(W * H * 4); C_.renderFrame(); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b); let s = 0, hi = 0; for (let i = 0; i < b.length; i += 40) { const v = (b[i] + b[i + 1] + b[i + 2]) / 3; s += v; if (v > 250) hi++; } return [Math.round(s / (b.length / 40)), +(hi / (b.length / 40) * 100).toFixed(1), C_.renderer.info.programs.length]; }, [q, w, h, wx]);
+    console.log(q, w, h, wx, JSON.stringify(m)); await p.screenshot({ path: `shots/qual/${q}_${w}_${h}_${wx}.jpg`, type: 'jpeg', quality: 80 }); } };

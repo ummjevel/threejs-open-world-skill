@@ -1,0 +1,240 @@
+{
+ "BLDG": {
+  "b01": {
+   "name": "가나빌딩",
+   "levels": 6,
+   "type": "glass",
+   "color": "#d9d2c5",
+   "accent": null,
+   "win": "band",
+   "roof": [
+    "sign"
+   ],
+   "ent": "SE",
+   "bands": true,
+   "vertical": null,
+   "dens": "high",
+   "ev": "photo",
+   "conf": "high",
+   "shops": [
+    [
+     "보기 약국",
+     1,
+     "SE",
+     0.7,
+     "medical",
+     "#00aa55",
+     null,
+     "panel",
+     "address",
+     null,
+     null
+    ],
+    [
+     "예시 분식",
+     1,
+     "SE",
+     0.3,
+     "food",
+     "#ffffff",
+     "#c0392b",
+     "panel",
+     "photo",
+     0.2,
+     "diner"
+    ],
+    [
+     "커피",
+     2,
+     null,
+     null,
+     "cafe",
+     null,
+     null,
+     "panel",
+     "category",
+     null,
+     null
+    ],
+    [
+     "시험 서점",
+     3,
+     null,
+     null,
+     "etc",
+     null,
+     null,
+     "panel",
+     "label",
+     null,
+     null
+    ]
+   ]
+  },
+  "b02": {
+   "name": "",
+   "levels": null,
+   "type": null,
+   "color": null,
+   "accent": null,
+   "win": null,
+   "roof": [],
+   "ent": null,
+   "bands": null,
+   "vertical": null,
+   "dens": null,
+   "ev": "none",
+   "conf": "low",
+   "shops": [
+    [
+     "시험 헬스",
+     2,
+     null,
+     null,
+     "etc",
+     null,
+     null,
+     "panel",
+     "photo",
+     null,
+     null
+    ]
+   ]
+  },
+  "b03": {
+   "name": "",
+   "levels": null,
+   "type": null,
+   "color": null,
+   "accent": null,
+   "win": null,
+   "roof": [],
+   "ent": null,
+   "bands": null,
+   "vertical": null,
+   "dens": null,
+   "ev": "label",
+   "conf": "mid",
+   "shops": [
+    [
+     "",
+     null,
+     "NW",
+     0.9,
+     "etc",
+     null,
+     null,
+     "panel",
+     "none",
+     0.1,
+     "parking"
+    ],
+    [
+     "커피",
+     null,
+     "NW",
+     0.2,
+     "cafe",
+     null,
+     null,
+     "panel",
+     "category",
+     null,
+     null
+    ]
+   ]
+  },
+  "b09": {
+   "name": "",
+   "levels": null,
+   "type": null,
+   "color": null,
+   "accent": null,
+   "win": null,
+   "roof": [],
+   "ent": null,
+   "bands": null,
+   "vertical": null,
+   "dens": null,
+   "ev": "none",
+   "conf": "low",
+   "shops": [
+    [
+     "새 가게",
+     2,
+     null,
+     null,
+     "etc",
+     null,
+     null,
+     "panel",
+     "photo",
+     null,
+     null
+    ]
+   ]
+  }
+ },
+ "META": {
+  "buildings": 4,
+  "shops": 8,
+  "ev": {
+   "photo": 3,
+   "address": 1,
+   "label": 1,
+   "category": 2,
+   "none": 1
+  },
+  "ops": 71,
+  "surveys": [
+   {
+    "by": "tests",
+    "date": null,
+    "sources": [],
+    "ops": null,
+    "buildings": 2,
+    "fronts": 0
+   },
+   {
+    "by": "S2",
+    "date": "2026-08-14",
+    "sources": [
+     "로드뷰 2026-08",
+     "장소 사진"
+    ],
+    "ops": 40,
+    "buildings": 2,
+    "fronts": 4
+   },
+   {
+    "by": "tests",
+    "date": null,
+    "sources": [
+     "장소 목록(주소)"
+    ],
+    "ops": 31,
+    "buildings": 0,
+    "fronts": 1
+   }
+  ]
+ },
+ "absent": [
+  "201호",
+  "회색 타일",
+  "검은 판에 흰 글자",
+  "전면 유리",
+  "흰 조명",
+  "비밀 메모",
+  "메모는 게임에 들어가지 않는다",
+  "거리뷰",
+  "장소 사진 2026-08",
+  "미확인",
+  "번호가 틀린"
+ ],
+ "stdout": [
+  "근거: 사진 3 · 주소 1 · 표기 1 · 업종 2 · 없음 1",
+  "메모로 보여 업종 이름으로 바꾼 상호 1개 · 근거 등급이 없어 표기(label)로 둔 가게 1개",
+  "브라우저 조작 71회",
+  "건너뜀"
+ ]
+}

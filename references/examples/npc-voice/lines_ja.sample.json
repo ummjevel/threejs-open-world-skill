@@ -1,0 +1,85 @@
+{
+ "_": "대사의 일본어판(Irodori-TTS v5 대본). ko 는 lines.json 의 text 와 같아야 한다. 다르면 그 줄을 다시 쓴다.",
+ "gen": {
+  "cfg_scale_speaker": 3.0
+ },
+ "lines": [
+  {
+   "id": "bump_01",
+   "ko": "아, 죄송합니다.",
+   "ja": "[startled, apologetic]あ、すみません。",
+   "by": {
+    "f2": "[startled, apologetic]あっ、ごめんなさい！",
+    "m2": "[startled, curt]あ、すまない。"
+   }
+  },
+  {
+   "id": "bump_02",
+   "ko": "앗, 깜짝이야.",
+   "ja": "[sharp gasp][startled, breathy]わっ、びっくりした。",
+   "by": {
+    "m2": "[sharp gasp][startled, gruff]うおっ、びっくりした。"
+   }
+  },
+  {
+   "id": "bump_03",
+   "ko": "앞 좀 보고 다니세요.",
+   "ja": "[startled, annoyed]前を見て歩いてください。",
+   "by": {
+    "f2": "[startled, indignant]ちょっと、前を見てくださいよ！",
+    "m2": "[annoyed, curt]前を見て歩いてくれ。"
+   }
+  },
+  {
+   "id": "bump_04",
+   "ko": "괜찮으세요?",
+   "ja": "[startled, concerned]大丈夫ですか？",
+   "by": {
+    "m2": "[startled, curt]大丈夫か？"
+   }
+  },
+  {
+   "id": "bump_05",
+   "ko": "어이쿠.",
+   "ja": "[startled, flustered]おっと。",
+   "by": {
+    "f2": "[startled, flustered]わわっ！"
+   }
+  },
+  {
+   "id": "bump_06",
+   "ko": "조심 좀 하세요.",
+   "ja": "[startled, annoyed]気をつけてください。",
+   "by": {
+    "f2": "[startled, indignant]もう、気をつけてくださいよ！",
+    "m2": "[annoyed, curt]気をつけてくれ。"
+   }
+  },
+  {
+   "id": "bump_07",
+   "ko": "아야.",
+   "ja": "[startled, pained]いたっ。",
+   "by": {
+    "m2": "[pained, gruff]いてっ。"
+   }
+  },
+  {
+   "id": "rain_01",
+   "ko": "우산 안 가져왔는데.",
+   "ja": "[quiet, troubled]かさ、持ってきてないのに。"
+  },
+  {
+   "id": "rain_02",
+   "ko": "금방 그치려나.",
+   "ja": "[quiet, wondering]すぐやむかな。"
+  },
+  {
+   "id": "rain_03",
+   "ko": "아, 비 오네.",
+   "ja": "[quiet, mildly surprised]あ、雨だ。",
+   "by": {
+    "m2": "[low, murmured]ん、雨か。"
+   }
+  }
+ ]
+}

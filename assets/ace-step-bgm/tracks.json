@@ -1,0 +1,43 @@
+{
+  "_설명": "곡 목록입니다. caption(영어 태그 문구)이나 bpm, key, seed 를 고치고 run_mac.command 를 다시 실행하면 바뀐 곡만 새로 만듭니다. 이전 파일은 지우지 않고 이름을 바꿔 남깁니다. 빠르기와 조성은 caption 에 쓰지 말고 bpm, key 칸에 적습니다.",
+  "defaults": {
+    "duration": 120,
+    "timesignature": "4",
+    "steps": 8,
+    "shift": 3.0
+  },
+  "tracks": [
+    {
+      "id": "street_a",
+      "title": "거리 A - 두꺼운 기타 벽과 내달리는 리듬",
+      "bpm": 160,
+      "key": "E minor",
+      "seed": 20261225,
+      "caption": "instrumental hardcore rock, post-hardcore, alternative metal, thick distorted rhythm guitars, massive wall of electric guitars, heavy driving bass guitar, tight fast drums with double kick, soaring sustained lead guitar with singing feedback, apocalyptic end-of-century mood, chaotic yet determined and beautiful, dark minor melody, relentless continuous flow with no pauses, powerful polished mix, no vocals"
+    },
+    {
+      "id": "street_b",
+      "title": "거리 B - 피드백이 길게 우는 선율 중심",
+      "bpm": 152,
+      "key": "D minor",
+      "seed": 19991231,
+      "caption": "instrumental melodic hardcore, dark alternative rock with shoegaze layers, fat fuzzy electric guitars, humming amplifier feedback, long ringing guitar sustain with wide vibrato, prominent growling bass guitar, urgent galloping drums, turbulent end-of-the-millennium atmosphere, melancholic but pressing forward, sweeping emotional lead guitar melody, layered guitars flowing seamlessly, raw and heavy hi-fi mix, no vocals"
+    },
+    {
+      "id": "office_a",
+      "title": "사무실 A - 로파이 시티팝, 맑은 기타 아르페지오",
+      "bpm": 90,
+      "key": "G major",
+      "seed": 1011,
+      "caption": "instrumental lo-fi city pop, clean electric guitar arpeggios with light chorus effect, warm round bass guitar in a relaxed groove, soft light drums, mellow electric piano, warm tape texture, slightly drowsy sunny office afternoon, calm, cozy, laid-back, gentle and unobtrusive background music, smooth even dynamics, no vocals"
+    },
+    {
+      "id": "office_b",
+      "title": "사무실 B - 나른한 칠합, 재즈풍 기타",
+      "bpm": 96,
+      "key": "D major",
+      "seed": 1110,
+      "caption": "instrumental chillhop with city pop flavor, clean electric guitar plucked arpeggios with soft reverb, mellow jazzy guitar chords, laid-back smooth bass line, light dry drum groove with soft rimshots, warm vintage keys, hazy late-afternoon light through office windows, relaxed and slightly sleepy, quiet nostalgic undertone, steady and unobtrusive, no vocals"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "by": "S2",
+  "date": "2026-08-14",
+  "sources": [
+   "로드뷰 2026-08",
+   "장소 사진"
+  ],
+  "ops": 40
+ },
+ "buildings": [
+  {
+   "id": "b01",
+   "levels": 6,
+   "facade": {
+    "type": "glass"
+   },
+   "ev": "photo",
+   "shops": [
+    {
+     "name": "보기 약국",
+     "floor": 1,
+     "dir": "SE",
+     "pos": 0.7,
+     "ev": "address",
+     "sign": {
+      "bg": "#00aa55"
+     }
+    }
+   ]
+  },
+  {
+   "id": "b03",
+   "ev": "label"
+  }
+ ],
+ "fronts": [
+  {
+   "id": "b01",
+   "name": "예시 분식",
+   "floor": 1,
+   "seen": false,
+   "sign": {
+    "fg": "#111111",
+    "style": "awning"
+   },
+   "width": 0.2,
+   "type": "diner"
+  },
+  {
+   "id": "b03",
+   "name": "",
+   "dir": "NW",
+   "pos": 0.9,
+   "width": 0.1,
+   "type": "parking",
+   "ev": "none"
+  },
+  {
+   "id": "b03",
+   "name": "",
+   "cat": "cafe",
+   "dir": "NW",
+   "pos": 0.2,
+   "ev": "category"
+  },
+  {
+   "id": "b09",
+   "name": "새 가게",
+   "floor": 2,
+   "ev": "사진"
+  },
+  {
+   "id": "!!",
+   "name": "번호가 틀린 가게"
+  }
+ ]
+}

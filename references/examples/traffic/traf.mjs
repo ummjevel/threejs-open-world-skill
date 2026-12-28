@@ -1,0 +1,12 @@
+// 교통 현황 재기: 차로 그래프, 120초 동안의 속도·멈춤, 정류장 정차 여부, 큰 교차로 화면
+import { setup } from './lib.mjs'; import fs from 'fs';
+export default async ({ p, ev }) => { await setup(p, ev); fs.mkdirSync('shots/traf', { recursive: true });
+  const o = await ev(async () => { __ms.startCourse('free'); tick(5); const g = window.__g, w = g.cur, G = w.traffic.graph;
+    const cl = []; for (const t of G.turns) { const x = t.X[0], z = t.Z[0]; const c = cl.find(c => Math.hypot(c[0] - x, c[1] - z) < 30); if (c) { c[2]++; c[3] = Math.max(c[3], t.conf.length); } else cl.push([x, z, 1, t.conf.length]); }
+    const D = window.__bld || null, st = { n: 0, stop: 0, v: 0, busStop: 0, busN: 0, waitMax: 0, waitLong: 0 }; const bus = new Map();
+    for (let i = 0; i < 120 * 6; i++) { g.step(5, 1 / 30); for (const v of w.vehicles) { if (!v.ai || !v.ai.q) continue; st.n++; st.v += v.speed; if (v.speed < .3) st.stop++; st.waitMax = Math.max(st.waitMax, v.ai.wait || 0); if ((v.ai.wait || 0) > 7) st.waitLong++; if (v.kind === 'bus') { st.busN++; if (v.speed < .3) st.busStop++; } } }
+    return { lanes: G.lanes.length, turns: G.turns.length, km: +(G.lanes.reduce((a, l) => a + l.len, 0) / 1000).toFixed(2), cls: G.lanes.reduce((a, l) => (a[l.cls] = (a[l.cls] || 0) + 1, a), {}), junction: cl.map(c => c.map(Math.round)), ai: w.vehicles.filter(v => v.ai && v.ai.q).length, parked: (w.parked || []).length, peds: w.humans.length, avg: +(st.v / st.n * 3.6).toFixed(1), stopPct: +(100 * st.stop / st.n).toFixed(1), waitMax: +st.waitMax.toFixed(1), waitLongPct: +(100 * st.waitLong / st.n).toFixed(2), busStopPct: +(100 * st.busStop / Math.max(1, st.busN)).toFixed(1) }; });
+  console.log(JSON.stringify(o));
+  await ev(async () => { const s = document.createElement('style'); s.textContent = 'body > *:not(#gl) { opacity: 0 !important; }'; document.head.appendChild(s); const C = await import('http://x/core.js'); window.VIEW = null; C.HOOKS.late.push((d, w, pl, cam) => { if (VIEW) { cam.position.set(...VIEW.p); cam.lookAt(...VIEW.t); cam.fov = VIEW.f || 50; cam.updateProjectionMatrix(); } }); });
+  const J = o.junction.sort((a, b) => b[2] - a[2]).slice(0, 3); let k = 0;
+  for (const [x, z] of J) { await ev(([x, z]) => { VIEW = { p: [x - 30, 17, z + 30], t: [x + 4, 0, z - 4], f: 55 }; __g.player.h.g.visible = false; __g.player.x = x - 22; __g.player.z = z + 22; __g.step(90, 1 / 30); }, [x, z]); await p.screenshot({ path: `shots/traf/${++k}.jpg`, type: 'jpeg', quality: 88 }); } };

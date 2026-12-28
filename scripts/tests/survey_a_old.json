@@ -1,0 +1,71 @@
+[
+ {
+  "id": "b01",
+  "name": "가나빌딩(본관)",
+  "levels": 5,
+  "facade": {
+   "type": "tile",
+   "color": "#D9D2C5",
+   "windows": "band",
+   "notes": "메모는 게임에 들어가지 않는다"
+  },
+  "roof": [
+   "sign",
+   "pool"
+  ],
+  "entrance": {
+   "dir": "SE"
+  },
+  "signs": {
+   "bands": true,
+   "density": "high"
+  },
+  "shops": [
+   {
+    "name": "예시 분식",
+    "floor": 1,
+    "dir": "SE",
+    "pos": 0.3,
+    "cat": "food",
+    "sign": {
+     "bg": "#FFFFFF",
+     "fg": "#c0392b",
+     "style": "panel"
+    },
+    "conf": "high",
+    "src": "거리뷰"
+   },
+   {
+    "name": "보기 약국",
+    "floor": 1,
+    "cat": "medical",
+    "conf": "mid"
+   },
+   {
+    "name": "상호 미확인",
+    "floor": 2,
+    "cat": "cafe"
+   },
+   {
+    "name": "시험 서점",
+    "floor": 3
+   },
+   {
+    "name": "",
+    "floor": 1
+   },
+   "가게가 아닌 값"
+  ],
+  "conf": "mid",
+  "notes": "비밀 메모"
+ },
+ {
+  "id": "9bad",
+  "name": "번호가 틀린 건물"
+ },
+ {
+  "id": "b02",
+  "levels": 200,
+  "conf": "low"
+ }
+]
