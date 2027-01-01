@@ -13,7 +13,7 @@
 | 위치 | 내용 |
 |---|---|
 | [`SKILL.md`](SKILL.md) | 작업 순서와 문서 목차. 여기서 시작합니다 |
-| [`references/`](references) | 주제별 문서 29개: 구조, 그래픽, 인물 동작, 물리, 교통과 길 안내, NPC, 소리, 시험, 배포 |
+| [`references/`](references) | 구조, 그래픽, 인물 동작, 물리, 교통과 길 안내, NPC 일상과 대본 대화, 소리, 시험, 배포 |
 | [`references/examples/`](references/examples) | 게임에서 실제로 쓴 코드의 사본 |
 | [`references/templates/`](references/templates) | 에이전트에게 주는 작업 지침과 인계 문서 양식 |
 | [`scripts/`](scripts) | 작업 폴더 만들기, 지도 자료 변환, Blender 모델 제작, 화면 없는 브라우저로 하는 시험 |
