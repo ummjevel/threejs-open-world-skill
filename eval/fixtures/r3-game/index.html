@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동네 산책</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:#f2efe8;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+canvas{display:block}
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:rgba(16,19,28,.86);z-index:10;cursor:pointer}
+#intro h1{margin:0 0 12px;font-size:44px}
+#intro p{margin:0;text-align:center;opacity:.8}
+#help{position:fixed;left:16px;bottom:14px;font-size:13px;opacity:.85;text-shadow:0 1px 3px #000}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="intro"><div><h1>동네 산책</h1><p>화면을 누르면 시작합니다</p></div></div>
+<div id="help">W A S D 걷기 · Shift 달리기 · Space 점프 · 마우스 끌기 시점</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
