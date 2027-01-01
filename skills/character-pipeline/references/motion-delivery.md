@@ -107,10 +107,11 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // 압축하지 않았으면 이 부분을 뺀다
 export async function loadCharacter(url) {
   const gltf = await loader.loadAsync(url);
+  gltf.scene.updateMatrixWorld(true);                                 // 경계 구를 재기 전에 반드시 부른다
+  gltf.scene.traverse(o => { if (o.isSkinnedMesh) { o.castShadow = true; o.computeBoundingSphere(); o.boundingSphere.radius *= 1.5; } });   // 복제본이 물려받는다
   const byName = new Map(gltf.animations.map(c => [c.name, c]));
   return function spawn() {                                           // 부를 때마다 한 사람
     const body = clone(gltf.scene);                                   // Object3D.clone() 은 뼈대를 나눠 쓴다. 반드시 이것을 쓴다
-    body.traverse(o => { if (o.isSkinnedMesh) { o.castShadow = true; if (!o.boundingSphere) o.computeBoundingSphere(); o.boundingSphere.radius *= 1.5; } });
     const mixer = new THREE.AnimationMixer(body);
     const play = name => { const c = byName.get(name); if (!c) throw new Error('없는 클립: ' + name); return mixer.clipAction(c).play(); };
     return { body, mixer, play };
@@ -118,9 +119,9 @@ export async function loadCharacter(url) {
 }
 ```
 
-- 상태: [설계 제안]. 읽기와 `clone` 은 Node 에서 표본 모델로 확인했다. 압축을 푸는 부분과 화면은 확인하지 않았다.
+- 상태: [설계 제안]. 읽기, 경계 구, `clone` 은 Node 에서 표본 모델과 cm 단위 모델로 확인했다. 압축을 푸는 부분과 화면은 확인하지 않았다.
 - `clone` 은 뼈대를 따로 만들고 형상과 재질은 나눠 쓴다. 한 사람의 재질 색을 바꾸면 모두 바뀐다. 바꿀 재질만 `material.clone()` 한다.
-- 경계 구를 1.5배로 키운 까닭: three.js 는 처음 자세로 잰 경계로 화면 밖인지를 정한다. 동작이 그 밖으로 나가면 화면 안에서도 사라진다. 표본의 걷기는 1.17배가 필요했다. 눕거나 구르는 동작은 직접 재서 더 키운다.
+- 경계 구를 1.5배로 키운 까닭: three.js 는 처음 자세로 잰 경계로 화면 밖인지를 정한다. 동작이 그 밖으로 나가면 화면 안에서도 사라진다. 표본의 걷기는 1.17배가 필요했다. 경계 구는 원본에서 한 번 잰다. 복제한 직후에 재면 행렬이 아직 갱신되지 않아 구가 몸에서 벗어난다. 그렇게 했더니 cm 단위 모델의 정점이 모두 구 밖에 있었다. 눕거나 구르는 동작은 직접 재서 더 키운다.
 - 지난 프로젝트는 `frustumCulled = false` 로 아예 끄고 90 m 밖만 숨겼다 [제작 사례]. 사라지는 일은 없지만 **카메라 뒤의 사람도 그린다.** 사람이 모이는 곳에서는 경계를 키우는 쪽을 먼저 쓴다.
 - 정면이 +Z 인지 첫 화면에서 본다. 반대면 내보낼 때 고친다. 게임 코드에 180° 를 넣지 않는다.
 - 먼저 뜨고 나중에 바꿔 끼운다: 플레이어와 처음 몇 명만 기다리고, 나머지는 같은 성별의 대역으로 세운다 [제작 사례]. 늦게 온 모델이 고른 옷을 덮어쓰는 문제는 [wardrobe.md](../../../references/wardrobe.md) 8장에 있다.

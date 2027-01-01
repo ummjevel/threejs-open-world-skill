@@ -112,7 +112,7 @@
 - 옷은 아래 몸의 가중치를 옮겨 받은 뒤 다듬는다. 몸과 옷의 가중치가 다르면 움직일 때 뚫린다 [설계 제안].
 - 팔을 비틀 때 손목과 팔꿈치가 사탕 껍질처럼 꼬이면 아래팔에 비틀림 뼈를 하나 더 둔다 [설계 제안].
 
-통과 기준: `check_character.py` 의 결함 0 [구현 완료]. 그리고 자세 시트 8장([checks-symptoms.md](checks-symptoms.md) 2장).
+통과 기준: `check_character.py` 의 결함 0 [구현 완료]. 그리고 게임에 나오는 자세 모두에서 살이 옷을 뚫지 않는다([checks-symptoms.md](checks-symptoms.md) 2장의 자세 시트).
 
 ## 6. 얼굴과 표정
 
