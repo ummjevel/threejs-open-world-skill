@@ -55,6 +55,8 @@ run-test.sh regression
 | GDC 2010 [What Happened Here? Environmental Storytelling](https://www.gdcvault.com/play/1012647) | 흔적으로 이야기하는 공간 | 발표 소개 참고 |
 | GDC 2021 [Census: The Systemic Backbone](https://gdcvault.com/play/1027360/) | 게임 속 인물의 일과와 관계 | 발표 소개 참고 |
 | [Recast Navigation](https://recastnav.com/) | 길 찾기의 구조 | 문서 참고 |
+| PJ Accetturo, [GAME.md](https://gist.github.com/theatlas-hub/3b0c9acff4ae13ce65025151faa184ae) (Edition 1, 2026) | 만든 게임을 검증하는 절차 | 생각만 참고했고 원문은 싣지 않았습니다 |
+| CHOI, [AI 게임 제작 완성도를 높이는 36가지 팁](https://far-ballcap-854.notion.site/AI-36-CHOI-Threads-4474910757218179ba6edb80ece9f3dd) (Threads 게시물 정리) | 평가를 따로 맡기기, 모델이 바뀌면 스킬을 다시 재기 | 생각만 참고했고 원문은 싣지 않았습니다 |
 
 ### 게임과 도구에 쓴 것
 

@@ -55,6 +55,8 @@ run-test.sh regression
 | GDC 2010 [What Happened Here? Environmental Storytelling](https://www.gdcvault.com/play/1012647) | Spaces that tell a story through traces | Session summary only |
 | GDC 2021 [Census: The Systemic Backbone](https://gdcvault.com/play/1027360/) | Daily routines and relationships of NPCs | Session summary only |
 | [Recast Navigation](https://recastnav.com/) | How pathfinding is structured | Read as reference |
+| PJ Accetturo, [GAME.md](https://gist.github.com/theatlas-hub/3b0c9acff4ae13ce65025151faa184ae) (Edition 1, 2026) | How to verify a finished build | Ideas only; the original text is not included |
+| CHOI, [36 tips for better AI-made games](https://far-ballcap-854.notion.site/AI-36-CHOI-Threads-4474910757218179ba6edb80ece9f3dd) (Korean, collected from Threads posts) | Separate evaluators, re-measuring the skill when the model changes | Ideas only; the original text is not included |
 
 ### Used in the game and tools
 
