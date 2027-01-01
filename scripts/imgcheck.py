@@ -5,6 +5,7 @@
 #   탐    밝기 255 인 픽셀이 30 % 를 넘는다(노출이나 블룸이 터졌다)
 # JPEG 은 완전한 0 을 흐리므로 12 아래를 검정으로 본다. PNG 면 --png 를 붙여 0 만 센다.
 import sys, cv2, numpy as np
+for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
 args = [a for a in sys.argv[1:] if not a.startswith('--')]; lim = 1 if '--png' in sys.argv else 12; bad = 0
 for f in args:
     a = cv2.imread(f)

@@ -21,9 +21,10 @@ def read_js(fp):
     return json.loads(m.group(1)), {json.loads(a): json.loads(b) for a, b in re.findall(r'^  ("[^"]+"): (\{.*\}),$', s, re.M)}, s
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     X = json.load(open(os.path.join(HERE, 'survey_expect.json'), encoding='utf-8')); src = [os.path.join(HERE, f) for f in ('survey_a_old.json', 'survey_b.json', 'survey_c_fronts.json', 'survey_d_broken.json', 'survey_e_empty.json')]
     with tempfile.TemporaryDirectory() as T:
-        out = os.path.join(T, 'bldgdata.js'); r = subprocess.run([sys.executable, TOOL, out] + src, capture_output=True, text=True)
+        out = os.path.join(T, 'bldgdata.js'); r = subprocess.run([sys.executable, TOOL, out] + src, capture_output=True, text=True, encoding='utf-8')
         if not check('합치기가 돈다(깨진 파일이 섞여 있어도)', r.returncode == 0 and os.path.exists(out), r.stderr[-300:]): return 1
         M, B, raw = read_js(out)
         check('건물 목록', sorted(B) == sorted(X['BLDG']), str(sorted(B)))
@@ -35,10 +36,10 @@ def main():
         leak = [w for w in X['absent'] if w in raw]; check('조사 메모와 호수가 게임 모듈에 들어가지 않는다', not leak, str(leak))
         miss = [w for w in X['stdout'] if w not in r.stdout]; check('출력에 등급별 수 · 바꾼 상호 수 · 조작 횟수 · 건너뛴 파일을 찍는다', not miss, str(miss) + r.stdout[-400:])
         # 같은 입력으로 다시 돌려도 같은 결과(합친 시각만 다르다)
-        out2 = os.path.join(T, 'again.js'); subprocess.run([sys.executable, TOOL, out2] + src[::-1], capture_output=True, text=True); M2, B2, _ = read_js(out2)
+        out2 = os.path.join(T, 'again.js'); subprocess.run([sys.executable, TOOL, out2] + src[::-1], capture_output=True, text=True, encoding='utf-8'); M2, B2, _ = read_js(out2)
         check('파일 순서를 바꿔도 건물과 등급별 수가 같다', {k: sorted(map(json.dumps, v['shops'])) for k, v in B2.items()} == {k: sorted(map(json.dumps, v['shops'])) for k, v in B.items()} and M2['ev'] == M['ev'], json.dumps(M2['ev']))
         # 읽을 건물이 없으면 있던 파일을 건드리지 않는다
-        keep = os.path.join(T, 'keep.js'); open(keep, 'w').write('KEEP'); r3 = subprocess.run([sys.executable, TOOL, keep, src[3], src[4], os.path.join(T, 'none.json')], capture_output=True, text=True)
+        keep = os.path.join(T, 'keep.js'); open(keep, 'w').write('KEEP'); r3 = subprocess.run([sys.executable, TOOL, keep, src[3], src[4], os.path.join(T, 'none.json')], capture_output=True, text=True, encoding='utf-8')
         check('읽은 건물이 없으면 실패로 끝나고 있던 출력은 그대로다', r3.returncode != 0 and open(keep).read() == 'KEEP' and not [f for f in os.listdir(T) if f.endswith('.tmp')], f'code {r3.returncode}')
     print(f'끝: 실패 {fails}'); return 1 if fails else 0
 

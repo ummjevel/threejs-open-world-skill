@@ -207,6 +207,7 @@ def convert(E, lat0, lon0, floor=3.6, levels=5, q=0.5):
     return {'bounds': b, 'buildings': B, 'roads': roads, 'areas': areas, 'points': pts}, S
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--origin', required=True); ap.add_argument('--floor', type=float, default=3.6); ap.add_argument('--levels', type=int, default=5); ap.add_argument('--round', type=float, default=0.5); o = ap.parse_args()
     try: lat0, lon0 = map(float, o.origin.split(','))
     except ValueError: sys.exit('--origin 은 "위도,경도" 다. 예: --origin 37.5,127.0')

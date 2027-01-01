@@ -508,6 +508,7 @@ def export(name, obs):
     print('OUT %-12s tris=%5d  %s  %.0f KB' % (name, tris(obs), ' '.join('%s=%d' % (o.name, len(o.data.polygons)) for o in obs if o.name in ('chassis', 'wheel_fl', 'lod', 'lamp')), os.path.getsize(path) / 1024))
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     os.makedirs(OUT, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
     only = [a[2:] for a in sys.argv if a.startswith('--')]
     for kind, S in CARS.items():

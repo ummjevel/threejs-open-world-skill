@@ -7,6 +7,7 @@
 import os, sys
 from PIL import Image, ImageDraw
 
+for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
 args = sys.argv[1:]; opt = {'--cols': 3, '--width': 520}
 for k in list(opt):
     if k in args: i = args.index(k); opt[k] = int(args[i + 1]); del args[i:i + 2]

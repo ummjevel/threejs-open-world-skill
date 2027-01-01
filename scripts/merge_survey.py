@@ -73,6 +73,7 @@ def meta(m, fp):
     d = m.get('date'); return {'by': text(m.get('by'), 24) or os.path.basename(os.path.dirname(os.path.abspath(fp))), 'date': d if isinstance(d, str) and DATE.match(d) else None, 'sources': [text(s, 60) for s in src if text(s, 60)][:8], 'ops': num(ops, 0, 100000)}
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     if len(sys.argv) < 3: sys.exit(__doc__)
     out, used, surveys, fronts, S = {}, [], [], [], {'memo': 0, 'noev': 0}
     for fp in sys.argv[2:]:

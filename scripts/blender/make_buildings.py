@@ -666,6 +666,7 @@ KITS = [('tower_a', lambda: kit_tower('a')), ('tower_b', lambda: kit_tower('b'))
         ('shop_a', lambda: kit_shop('a')), ('shop_b', lambda: kit_shop('b')), ('apt', kit_apt), ('dept', kit_dept), ('common', kit_common)]
 
 if __name__ == '__main__':
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     clear_scene(); done = []
     for kind, fn in KITS:
         kit = fn(); done.append((kind, kit, export_kit(kind, kit)))

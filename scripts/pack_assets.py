@@ -49,6 +49,7 @@ def each(src, dst, sep):
     print(f'파일 {n0}개 → 묶음 {len(groups)}개, {total / 1048576:.2f} MB')
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     a = sys.argv[1:]
     if len(a) >= 3 and a[0] == 'one':
         parts = []

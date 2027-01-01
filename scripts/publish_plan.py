@@ -22,6 +22,7 @@ def files(d):
     return out
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     if not os.path.isfile(os.path.join(GAME, 'index.html')): sys.exit(f'통합본에 index.html 이 없다: {GAME}')
     if os.path.commonpath([GAME, PUB]) in (GAME, PUB): sys.exit('GAME_DIR 과 PUB_DIR 은 서로 다른 폴더여야 한다')
     g, p = files(GAME), files(PUB); up = sorted(f for f in g if f not in p or not filecmp.cmp(os.path.join(GAME, f), os.path.join(PUB, f), shallow=False)); rm = sorted(p - g)

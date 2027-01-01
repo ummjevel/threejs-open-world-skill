@@ -29,9 +29,10 @@ key = lambda ring: sorted(map(tuple, ring))                     # 고리는 시�
 inside = lambda C, p: sum(O.inpoly([tuple(q) for q in c], tuple(p)) for c in C)
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     X = json.load(open(os.path.join(HERE, 'osm_expect.json'), encoding='utf-8')); src = os.path.join(HERE, 'osm_synth.json')
     with tempfile.TemporaryDirectory() as T:
-        out = os.path.join(T, 'osmdata.js'); r = subprocess.run([sys.executable, TOOL, src, out, '--origin', '%s,%s' % tuple(X['origin'])], capture_output=True, text=True)
+        out = os.path.join(T, 'osmdata.js'); r = subprocess.run([sys.executable, TOOL, src, out, '--origin', '%s,%s' % tuple(X['origin'])], capture_output=True, text=True, encoding='utf-8')
         if not check('변환기가 돈다', r.returncode == 0 and os.path.exists(out), r.stderr[-300:]): return 1
         D = read_js(out); check('출력에 네 구역이 있다', all(D[k] is not None for k in D), str({k: D[k] is not None for k in D}))
         # ── 도로 ──
@@ -69,7 +70,7 @@ def main():
         # ── 틀린 입력으로 있던 파일을 덮지 않는다 ──
         keep = os.path.join(T, 'keep.js'); open(keep, 'w').write('KEEP'); bad = os.path.join(T, 'bad.json'); open(bad, 'w').write('{"elements": [')
         for label, a in (('깨진 JSON', bad), ('없는 파일', os.path.join(T, 'none.json'))):
-            r2 = subprocess.run([sys.executable, TOOL, a, keep, '--origin', '10,20'], capture_output=True, text=True)
+            r2 = subprocess.run([sys.executable, TOOL, a, keep, '--origin', '10,20'], capture_output=True, text=True, encoding='utf-8')
             check(f'{label}: 실패로 끝나고 있던 출력은 그대로다', r2.returncode != 0 and open(keep).read() == 'KEEP' and os.listdir(T).count('keep.js') == 1 and not [f for f in os.listdir(T) if f.endswith('.tmp')], f'code {r2.returncode}')
     print(f'끝: 실패 {fails}'); return 1 if fails else 0
 

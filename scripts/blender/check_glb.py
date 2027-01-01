@@ -82,6 +82,7 @@ def check(path):
     return bad + sus
 
 def main():
+    for _s in (sys.stdout, sys.stderr): hasattr(_s, 'reconfigure') and _s.reconfigure(encoding='utf-8')   # 출력은 UTF-8 로 고정한다. Windows 의 기본 인코딩(cp949 등)에 없는 글자를 찍다가 UnicodeEncodeError 로 멈췄다
     a = [x for x in sys.argv[1:] if not x.startswith('--')]; lim = int(sys.argv[sys.argv.index('--max-flip') + 1]) if '--max-flip' in sys.argv else 0
     if not a: print(__doc__); sys.exit(2)
     files = []
