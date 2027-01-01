@@ -19,7 +19,7 @@ three.js 에 대한 설명은 r188 의 소스를 읽거나 실행해 확인했�
 | 상황 | 길 |
 |---|---|
 | 뼈 이름과 쉬는 자세가 같다 | 옮길 것이 없다. 같은 클립을 그대로 재생한다. 키만 다르면 골반의 이동량에 다리 길이 비율을 곱한다 |
-| 뼈 구성이 비슷하고 쉬는 자세가 조금 다르다 | `SkeletonUtils.retargetClip` + 뼈마다 보정 행렬 [설계 제안] |
+| 뼈 구성이 비슷하고 쉬는 자세가 조금 다르다(두 발 인물의 T 자세와 A 자세, Mixamo → 다른 기성 몸) | `SkeletonUtils.retargetClip` + 뼈마다 보정 행렬 [설계 제안] |
 | 쉬는 자세와 축이 크게 다르다(BVH 등) | 마디의 방향으로 옮긴다. [characters-motion.md](../../../references/characters-motion.md) 9장 [제작 사례] |
 
 `retargetClip(target, source, clip, options)` 을 쓸 때 [설계 제안]:
@@ -37,6 +37,7 @@ const clip = retargetClip(targetSkinnedMesh, sourceSkinnedMesh, sourceClip, {
 if (!clip.tracks.length) throw new Error('이름 표의 방향이나 철자를 확인한다');
 ```
 
+- 스킨 없이 뼈만 든 동작 파일을 그대로 넘기면 `Cannot read properties of undefined (reading 'bones')` 로 멈춘다. 이름 표가 틀린 것이 아니다. `source` 자리에 `new THREE.Skeleton(뼈 배열)` 을 넘긴다(표본으로 확인). 뼈 배열은 `traverse` 로 `isBone` 인 것을 모은다.
 - 이름 표의 방향은 표본 모델로 돌려 확인했다. 바르게 적으면 트랙 20개, 거꾸로 적으면 0개다. 쉬는 자세가 다른 두 모델로는 시험하지 않았다.
 - 게임을 켤 때마다 옮기지 않는다. 한 번 옮겨 파일로 굽는다.
 - 옮긴 뒤에 볼 것: 두 모델을 나란히 세워 같은 순간을 견준다. 어깨, 손, 골반, 발, 물건을 잡는 자리를 본다.
@@ -69,6 +70,7 @@ if (!clip.tracks.length) throw new Error('이름 표의 방향이나 철자를 �
 | 1 | 10~30 m | 40 % | 손가락, 입안, 머리카락 조각의 절반 |
 | 2 | 30 m 밖 | 10~15 % | 얼굴의 굴곡, 재질을 하나로 |
 
+- 기성 모델에 낮은 단계가 들어 있으면 그것부터 쓴다. Rocketbox 가 그렇다([choosing-source.md](choosing-source.md) 3장).
 - 모든 단계가 **같은 뼈대**를 쓴다. 단계마다 `SkinnedMesh` 를 만들고 같은 `Skeleton` 에 묶으면 동작은 한 번만 계산한다.
 - 자동으로 줄이면 어깨와 얼굴이 먼저 무너진다. 줄인 뒤 자세 시트를 다시 본다.
 - 바꾸는 거리와 되돌리는 거리를 10 % 쯤 벌린다. 같으면 경계에서 깜박인다.
@@ -108,7 +110,7 @@ export async function loadCharacter(url) {
   const byName = new Map(gltf.animations.map(c => [c.name, c]));
   return function spawn() {                                           // 부를 때마다 한 사람
     const body = clone(gltf.scene);                                   // Object3D.clone() 은 뼈대를 나눠 쓴다. 반드시 이것을 쓴다
-    body.traverse(o => { if (o.isSkinnedMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    body.traverse(o => { if (o.isSkinnedMesh) { o.castShadow = true; if (!o.boundingSphere) o.computeBoundingSphere(); o.boundingSphere.radius *= 1.5; } });
     const mixer = new THREE.AnimationMixer(body);
     const play = name => { const c = byName.get(name); if (!c) throw new Error('없는 클립: ' + name); return mixer.clipAction(c).play(); };
     return { body, mixer, play };
@@ -118,7 +120,8 @@ export async function loadCharacter(url) {
 
 - 상태: [설계 제안]. 읽기와 `clone` 은 Node 에서 표본 모델로 확인했다. 압축을 푸는 부분과 화면은 확인하지 않았다.
 - `clone` 은 뼈대를 따로 만들고 형상과 재질은 나눠 쓴다. 한 사람의 재질 색을 바꾸면 모두 바뀐다. 바꿀 재질만 `material.clone()` 한다.
-- `frustumCulled = false` 인 까닭: 움직이는 몸이 처음 자세로 잰 경계 밖으로 나가면 화면 안에서도 사라진다. 대신 거리로 숨긴다(3장) [제작 사례].
+- 경계 구를 1.5배로 키운 까닭: three.js 는 처음 자세로 잰 경계로 화면 밖인지를 정한다. 동작이 그 밖으로 나가면 화면 안에서도 사라진다. 표본의 걷기는 1.17배가 필요했다. 눕거나 구르는 동작은 직접 재서 더 키운다.
+- 지난 프로젝트는 `frustumCulled = false` 로 아예 끄고 90 m 밖만 숨겼다 [제작 사례]. 사라지는 일은 없지만 **카메라 뒤의 사람도 그린다.** 사람이 모이는 곳에서는 경계를 키우는 쪽을 먼저 쓴다.
 - 정면이 +Z 인지 첫 화면에서 본다. 반대면 내보낼 때 고친다. 게임 코드에 180° 를 넣지 않는다.
 - 먼저 뜨고 나중에 바꿔 끼운다: 플레이어와 처음 몇 명만 기다리고, 나머지는 같은 성별의 대역으로 세운다 [제작 사례]. 늦게 온 모델이 고른 옷을 덮어쓰는 문제는 [wardrobe.md](../../../references/wardrobe.md) 8장에 있다.
 - 파일을 받지 못하면 대역을 남기고 경고를 찍는다. 확인: 파일 이름을 바꿔 놓고 게임이 뜨는지 본다.

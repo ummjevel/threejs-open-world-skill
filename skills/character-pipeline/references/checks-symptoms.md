@@ -8,7 +8,7 @@
 
 | 순서 | 무엇으로 | 잡는 것 |
 |---|---|---|
-| 1 | `check_character.py` [구현 완료] | 단위, 가중치, 겹친 뼈 이름, 이동이 든 클립, 그림 메모리 |
+| 1 | `check_character.py` [구현 완료] | 단위, 바닥 높이, 가중치, 겹친 뼈 이름, 이동이 든 클립, 그림 메모리 |
 | 2 | [check_glb.py](../../../scripts/blender/check_glb.py) [구현 완료] | 뒤집힌 면, 어긋난 법선 |
 | 3 | [glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) [설계 제안] | 규격 위반. 오류가 있으면 끝 코드가 0 이 아니다 |
 | 4 | 자세 시트(2장) [설계 제안] | 관절, 옷 관통, 가중치 |
@@ -19,7 +19,7 @@
 
 ## 2. 자세 시트 [설계 제안]
 
-관절이 많이 꺾이는 자세 8가지를 회색 재질로, 앞과 옆에서 찍어 한 장에 붙인다. 모델, 가중치, LOD 를 바꿀 때마다 같은 각도로 다시 찍어 견준다.
+관절이 많이 꺾이는 자세 8가지를 회색 재질로, 앞과 옆에서 찍어 한 장에 붙인다. 찍는 도구는 이 스킬에 없다. 뼈의 회전을 직접 놓고 한 장씩 찍은 뒤 [sheet.py](../../../scripts/sheet.py) 로 붙인다. 모델, 가중치, LOD 를 바꿀 때마다 같은 각도로 다시 찍어 견준다.
 
 | 자세 | 볼 곳 |
 |---|---|
@@ -96,8 +96,9 @@
 | 증상 | 먼저 잴 것 | 원인 | 처방 |
 |---|---|---|---|
 | 동작이 없다. 오류도 없다 | `clip.tracks.length`, 트랙의 뼈 이름 | 리타기팅 이름 표가 거꾸로거나, 압축이 이름을 지웠다 | [motion-delivery.md](motion-delivery.md) 2·4장 |
+| `reading 'bones'` 오류로 멈춘다 | 동작 파일에 스킨 메시가 있나 | `retargetClip` 에 뼈대가 없는 객체를 넘겼다 | [motion-delivery.md](motion-delivery.md) 2장 |
 | 한 사람을 바꿨는데 모두 바뀐다 | 재질과 `boneInverses` 가 같은 객체인가 | 복제본이 나눠 쓴다 | 바꿀 것만 베낀다([crowd-variants.md](crowd-variants.md) 3장) |
-| 화면 안에서 갑자기 사라진다 | `frustumCulled` 를 끈다 | 처음 자세로 잰 경계를 벗어났다 | 끄고 거리로 숨긴다 [제작 사례] |
+| 화면 안에서 갑자기 사라진다 | `frustumCulled` 를 끄면 보이나 | 처음 자세로 잰 경계를 벗어났다 | 경계 구를 키운다([motion-delivery.md](motion-delivery.md) 5장) |
 | 오래 두면 메모리가 는다 | `renderer.info.memory.textures` | 뼈대를 치우지 않았다 | [motion-delivery.md](motion-delivery.md) 6장 [제작 사례] |
 
 표시가 없는 행은 [설계 제안]이다.
