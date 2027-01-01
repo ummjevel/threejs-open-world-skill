@@ -77,6 +77,20 @@ The models and map data are not in this repository. [`references/licensing.md`](
 
 I also looked at [Pokka](https://huggingface.co/bgub/pokka) and the [audio.cpp GGUF collection](https://huggingface.co/audio-cpp/audio.cpp-gguf) when choosing a voice engine.
 
+I reviewed these common game-making techniques and left them out.
+
+| Reviewed | Why it is not used |
+|---|---|
+| Baked indirect lighting | Baked light stops matching once the time of day and weather change. I plan to cover it in a separate skill |
+| Character creation (faces, hair, rigs, cloth) | This skill adapts openly available character models and motion. I plan to cover building characters from scratch in a separate skill |
+| Terrain generation and erosion, habitat-based vegetation | On a real street, the map already fixes the shape of the ground and roads. Street trees and planters were enough |
+| Scanned 3D assets and photo textures | The files are large and each asset has its own terms. Materials are drawn on canvas; buildings and vehicles come from Blender scripts |
+| Pixel art | It works against the goal of a recognizable real place |
+| Game engine editor integration | The game runs from plain files without a build step, so there is no editor to connect |
+| Paid image and model generation services | Tools that run on your own computer were enough. Spending rules, in case you need such a service, are in section 9 of [`asset-pipeline.md`](references/asset-pipeline.md) (Korean) |
+
+Visual effects I chose not to use are listed in section 10 of [`film-look.md`](references/film-look.md) (Korean).
+
 ## License
 
 The documents and code in this repository are released under the [MIT License](LICENSE). The sources listed above keep their own terms.
