@@ -13,7 +13,7 @@ The skill documents are written in Korean. Coding agents can read them as they a
 | Location | Contents |
 |---|---|
 | [`SKILL.md`](SKILL.md) | The workflow and an index of the documents. Start here |
-| [`references/`](references) | 29 topic guides: architecture, graphics, character motion, physics, traffic and navigation, NPCs, audio, testing, deployment |
+| [`references/`](references) | Architecture, graphics, character motion, physics, traffic and navigation, NPC routines and scripted dialogue, audio, testing, deployment |
 | [`references/examples/`](references/examples) | Copies of code used in the game |
 | [`references/templates/`](references/templates) | Briefing and handoff templates for agents |
 | [`scripts/`](scripts) | Project setup, map data conversion, Blender model generation, headless browser tests |
