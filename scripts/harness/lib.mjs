@@ -15,13 +15,21 @@ export const ORIGIN = 'http://game.test/';
 const MIME = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', flac: 'audio/flac', wav: 'audio/wav', woff2: 'font/woff2', wasm: 'application/wasm', glb: 'model/gltf-binary' };
 const type = f => MIME[f.split('.').pop().toLowerCase()] || 'application/octet-stream';
 
-function chromePath() {
-  const list = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+export function chromePath() {
+  const win = ['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].map(k => process.env[k] && path.join(process.env[k], 'Google', 'Chrome', 'Application', 'chrome.exe'));   // Windows 의 기본 설치 자리
+  const list = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ...win];
   const p = list.find(f => f && fs.existsSync(f)); if (!p) throw new Error('크롬을 찾지 못했다. CHROME_PATH 에 실행 파일 경로를 넣는다.'); return p;
+}
+const need = () => createRequire(path.join(CFG.home, 'package.json'));
+// 브라우저 시험을 돌릴 수 없는 까닭을 한 줄로 돌려준다. 돌릴 수 있으면 null 이다. preflight.mjs 가 시험 전에 부른다.
+export function envProblem() {
+  try { chromePath(); } catch (e) { return e.message; }
+  try { need().resolve('playwright-core'); } catch { return `TEST_HOME 에 playwright-core 가 없다: ${CFG.home} (setup.sh 를 먼저 돌린다)`; }
+  return null;
 }
 export async function launch() {
   if (!fs.existsSync(path.join(CFG.game, 'index.html'))) throw new Error(`GAME_DIR 에 index.html 이 없다: ${CFG.game}`);
-  let chromium; try { ({ chromium } = createRequire(path.join(CFG.home, 'package.json'))('playwright-core')); } catch { throw new Error(`TEST_HOME 에 playwright-core 가 없다: ${CFG.home} (setup.sh 를 먼저 돌린다)`); }
+  const why = envProblem(); if (why) throw new Error(why); const { chromium } = need()('playwright-core');
   // SwiftShader: GPU 없이 WebGL 을 소프트웨어로 그린다. --no-sandbox 는 컨테이너에서 root 로 돌 때만 쓴다(크롬이 root 에서는 샌드박스를 거부한다). 자기 게임만 열기 때문에 감수한다.
   const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']; if (process.getuid && process.getuid() === 0) args.push('--no-sandbox');
   return chromium.launch({ executablePath: chromePath(), args });
