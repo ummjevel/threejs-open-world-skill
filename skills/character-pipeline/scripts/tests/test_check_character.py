@@ -6,7 +6,7 @@ import json, os, struct, subprocess, sys, tempfile
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'check_character.py')
 
 
-def make_glb(path, unit=1.0, root_scale=1.0, weight=1.0, second=0.0, names=('hip', 'head'), travel=0.0, skin=True, used=()):
+def make_glb(path, unit=1.0, root_scale=1.0, weight=1.0, second=0.0, names=('hip', 'head'), travel=0.0, back=False, lift=0.0, prop=False, via=1, skin=True, used=()):
     """높이 1.7 의 상자. 아래 네 점은 골반, 위 네 점은 머리 뼈에 붙는다. unit 은 형상과 뼈의 단위, root_scale 은 뿌리 노드의 배율."""
     blob, views, accs = bytearray(), [], []
 
@@ -20,7 +20,7 @@ def make_glb(path, unit=1.0, root_scale=1.0, weight=1.0, second=0.0, names=('hip
         accs.append({'bufferView': len(views) - 1, 'componentType': comp, 'count': len(rows), 'type': kind, **extra})
         return len(accs) - 1
 
-    pts = [(x * .2 * unit, y * unit, z * .15 * unit) for y in (0, 1.7) for z in (-1, 1) for x in (-1, 1)]
+    pts = [(x * .2 * unit, y * unit, z * .15 * unit) for y in (lift, 1.7 + lift) for z in (-1, 1) for x in (-1, 1)]
     low, high = [min(p[k] for p in pts) for k in range(3)], [max(p[k] for p in pts) for k in range(3)]
     at = {'POSITION': add('f', 'VEC3', pts, 5126, min=low, max=high),
           'JOINTS_0': add('B', 'VEC4', [(0 if i < 4 else 1, 0, 0, 0) for i in range(8)], 5121),
@@ -32,14 +32,15 @@ def make_glb(path, unit=1.0, root_scale=1.0, weight=1.0, second=0.0, names=('hip
     idx = add('H', 'SCALAR', [(i,) for i in faces], 5123)
     move = lambda y: (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -y * unit, 0, 1)
     inv = add('f', 'MAT4', [move(.9), move(1.5)], 5126)
-    times = add('f', 'SCALAR', [(0.0,), (1.0,)], 5126, min=[0], max=[1])
-    keys = add('f', 'VEC3', [(0, .9 * unit, 0), (0, .9 * unit, travel * unit)], 5126)
+    path_z = (0, travel, 0) if back else (0, travel / 2, travel)
+    times = add('f', 'SCALAR', [(0.0,), (.5,), (1.0,)], 5126, min=[0], max=[1])
+    keys = add('f', 'VEC3', [(0, .9 * unit if via == 1 else 0, z * unit) for z in path_z], 5126)      # via: 이동을 담는 노드(1 골반, 0 관절이 아닌 부모)
     body = {'mesh': 0, 'name': 'body', **({'skin': 0} if skin else {})}
     doc = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'extensionsUsed': list(used), 'buffers': [{'byteLength': len(blob)}],
-           'nodes': [{'name': 'root', 'children': [1, 3], 'scale': [root_scale] * 3}, {'name': names[0], 'translation': [0, .9 * unit, 0], 'children': [2]},
-                     {'name': names[1], 'translation': [0, .6 * unit, 0]}, body],
+           'nodes': [{'name': 'root', 'children': [1, 3] + [4] * prop, 'scale': [root_scale] * 3}, {'name': names[0], 'translation': [0, .9 * unit, 0], 'children': [2]},
+                     {'name': names[1], 'translation': [0, .6 * unit, 0]}, body] + [{'name': 'bag', 'mesh': 0}] * prop,
            'meshes': [{'name': 'body', 'primitives': [{'attributes': at, 'indices': idx}]}], 'skins': [{'joints': [1, 2], 'inverseBindMatrices': inv}],
-           'animations': [{'name': 'walk', 'channels': [{'sampler': 0, 'target': {'node': 1, 'path': 'translation'}}], 'samplers': [{'input': times, 'output': keys}]}],
+           'animations': [{'name': 'walk', 'channels': [{'sampler': 0, 'target': {'node': via, 'path': 'translation'}}], 'samplers': [{'input': times, 'output': keys}]}],
            'bufferViews': views, 'accessors': accs}
     js = json.dumps(doc).encode()
     js += b' ' * (-len(js) % 4)
@@ -58,6 +59,10 @@ CASES = [   # 이름, 만들 때의 값, 추가 인자, 기대하는 끝 코드,
     ('제자리 동작', {}, [], 0, 'walk: 1.00초, 제자리'),
     ('앞으로 가는 동작', {'travel': 1.3}, [], 0, '뿌리가 1.30 m 간다'),
     ('cm 형상에서 앞으로 가는 동작', {'unit': 100, 'root_scale': .01, 'travel': 1.3}, [], 0, '뿌리가 1.30 m 간다'),
+    ('갔다가 돌아오는 동작', {'travel': .8, 'back': True}, [], 0, '0.80 m 갔다가 돌아온다'),
+    ('부모 노드에 담긴 이동', {'travel': 1.3, 'via': 0}, [], 0, '뿌리가 1.30 m 간다'),
+    ('바닥에서 떠 있음', {'lift': .2}, [], 1, 'y = 0.200 m'),
+    ('뼈에 붙인 소품도 센다', {'prop': True}, [], 0, '삼각형 24'),
     ('삼각형 예산', {}, ['--max-tris', '10'], 1, '예산 10개를 넘는다'),
     ('키 범위 바꾸기', {}, ['--height', '0.5', '1.2'], 1, '범위 0.5~1.2 m 밖'),
     ('압축된 파일', {'used': ('EXT_meshopt_compression',)}, [], 2, '검사하지 못함'),

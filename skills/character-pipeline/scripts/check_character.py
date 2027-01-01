@@ -7,8 +7,9 @@
   2) 가중치: 합이 1 에서 벗어난 정점, 합이 0 인 정점, 없는 관절을 가리키는 정점
   3) 둘째 묶음(JOINTS_1): three.js 의 GLTFLoader 는 정점마다 4개(JOINTS_0)만 쓴다. 버려지는 가중치의 크기를 잰다
   4) 뼈: 수, 겹친 이름, 음수이거나 고르지 않은 배율
-  5) 삼각형·재질·그리는 덩어리(primitive) 수, 그림 크기와 펼쳤을 때의 메모리 어림
-  6) 모프 목록, 동작 목록(길이, 뿌리 뼈의 수평 이동)
+  5) 삼각형·재질·그리는 덩어리(primitive) 수(뼈에 붙인 소품까지), 그림 크기와 펼쳤을 때의 메모리 어림
+  6) 모프 목록, 동작 목록(길이, 뿌리와 그 부모의 수평 이동)
+보지 않는 것: 정면의 방향, UV 겹침, 관절이 접힌 모양, 옷 관통, 발 미끄러짐
 법선과 뒤집힌 면은 저장소의 scripts/blender/check_glb.py 로 본다.
 끝 코드: 0 통과 · 1 결함 있음 · 2 검사하지 못함(압축된 형상, 스킨 없음, 읽을 수 없는 파일)
 """
@@ -21,7 +22,8 @@ WEIGHT_TOL = 0.02          # 가중치 합이 1 에서 이만큼 벗어나면 �
 LOST_TOL = 0.05            # 둘째 묶음에서 한 정점이 이보다 많이 잃으면 결함
 FLOOR_TOL = 0.03           # 가장 낮은 정점이 바닥(y=0)에서 벗어나도 되는 거리(m)
 SCALE_TOL = 0.01           # 뼈 배율의 세 축이 이보다 다르면 알린다
-TRAVEL_MIN = 0.05          # 뿌리 뼈가 이보다 많이 가면 제자리 동작이 아니다(m)
+TRAVEL_MIN = 0.05          # 끝났을 때 뿌리가 이보다 멀리 있으면 제자리 동작이 아니다(m)
+SWAY_MAX = 0.25            # 도중에 이보다 멀리 갔다 오면 알린다(m). 걸을 때 좌우로 흔들리는 것은 이보다 작다
 HEIGHT_SAMPLES = 20000     # 키를 잴 때 쓰는 정점 수의 상한
 MIP_FACTOR = 4 / 3         # 밉맵을 더한 그림 메모리
 
@@ -137,13 +139,17 @@ def image_size(doc, blob, image):
 
 
 def clip_rows(doc, blob, worlds, parent, joints):
-    """동작마다 길이와, 뿌리 쪽 뼈가 수평으로 간 거리(m). 첫 값과 끝 값만 견준다."""
+    """동작마다 길이와, 뿌리 쪽 노드가 수평으로 간 거리(m): 끝났을 때의 거리와 도중의 가장 먼 거리."""
     jset = set(joints)
     roots = {j for j in joints if parent.get(j) not in jset}
     roots |= {c for r in roots for c in doc['nodes'][r].get('children', []) if c in jset}   # 뿌리 바로 아래의 골반까지
+    for r in list(roots):
+        while r in parent:                                 # 관절이 아닌 부모 노드에 이동을 담은 파일도 있다
+            r = parent[r]
+            roots.add(r)
     rows = []
     for n, anim in enumerate(doc.get('animations', [])):
-        duration = travel = 0.0
+        duration = travel = far = 0.0
         for ch in anim['channels']:
             sampler = anim['samplers'][ch['sampler']]
             duration = max(duration, read_accessor(doc, blob, sampler['input'])[-1][0])
@@ -154,10 +160,12 @@ def clip_rows(doc, blob, worlds, parent, joints):
             if sampler.get('interpolation') == 'CUBICSPLINE':
                 keys = keys[1::3]
             base = worlds[parent[node]] if node in parent else IDENTITY
-            d = [b - a for a, b in zip(keys[0], keys[-1])]
-            move = [base[r] * d[0] + base[4 + r] * d[1] + base[8 + r] * d[2] for r in range(3)]
-            travel = max(travel, math.hypot(move[0], move[2]))
-        rows.append((anim.get('name', f'#{n}'), duration, travel))
+            for key in keys:
+                d = [b - a for a, b in zip(keys[0], key)]
+                gone = math.hypot(*(base[r] * d[0] + base[4 + r] * d[1] + base[8 + r] * d[2] for r in (0, 2)))
+                far = max(far, gone)
+            travel = max(travel, gone)
+        rows.append((anim.get('name', f'#{n}'), duration, travel, far))
     return rows
 
 
@@ -203,6 +211,11 @@ def check(path, low, high, max_tris):
                 y = skin_point(pos[i], jj[i], ww[i], matrices)[1]
                 bottom, top = min(bottom, y), max(top, y)
 
+    for node in nodes:                                     # 뼈에 붙인 안경, 가방처럼 스킨이 없는 메시
+        if 'mesh' in node and 'skin' not in node:
+            for prim in doc['meshes'][node['mesh']]['primitives']:
+                prims += 1
+                tris += doc['accessors'][prim.get('indices', prim['attributes']['POSITION'])]['count'] // 3
     height = top - bottom
     if total['missing']:
         fails.append(f'없는 관절을 가리키는 정점 {total["missing"]}개')
@@ -218,7 +231,7 @@ def check(path, low, high, max_tris):
         hint = ' cm 단위로 보인다' if low <= height / 100 <= high else ' 100배 작게 보인다' if low <= height * 100 <= high else ''
         fails.append(f'키 {height:.3f} m 가 범위 {low}~{high} m 밖이다.{hint}')
     elif height > 0 and abs(bottom) > FLOOR_TOL:
-        notes.append(f'가장 낮은 정점이 y = {bottom:.3f} m 다. 원점을 발바닥에 둔다')
+        fails.append(f'가장 낮은 정점이 y = {bottom:.3f} m 다. 원점을 발바닥에 둔다')
     if max_tris and tris > max_tris:
         fails.append(f'삼각형 {tris}개가 예산 {max_tris}개를 넘는다')
 
@@ -242,8 +255,9 @@ def check(path, low, high, max_tris):
     print(f'  그림 {len(sizes)}장  펼친 크기 약 {memory:.1f} MB' + (f' (크기를 읽지 못한 그림 {unread}장은 빠졌다)' if unread else ''))
     if morphs:
         print(f'  모프 {len(morphs)}개: {", ".join(morphs[:8])}{" …" if len(morphs) > 8 else ""}')
-    for name, duration, travel in clip_rows(doc, blob, worlds, parent, used_joints):
-        print(f'  동작 {name}: {duration:.2f}초, ' + (f'뿌리가 {travel:.2f} m 간다' if travel > TRAVEL_MIN else '제자리'))
+    for name, duration, travel, far in clip_rows(doc, blob, worlds, parent, used_joints):
+        text = f'뿌리가 {travel:.2f} m 간다' if travel > TRAVEL_MIN else f'뿌리가 {far:.2f} m 갔다가 돌아온다' if far > SWAY_MAX else '제자리'
+        print(f'  동작 {name}: {duration:.2f}초, {text}')
     for text in notes:
         print('  알림:', text)
     for text in fails:
