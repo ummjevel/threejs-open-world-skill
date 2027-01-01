@@ -16,6 +16,7 @@
 
 기능별 수치 시험을 더한다: `arrow-keys`, `camera-check`, `placement-check`, `seat-check`, `act-los`(벽 너머 행동), `jump-dt`(주사율별 점프 높이).
 변환 스크립트의 시험은 파이썬으로 돈다: `python3 scripts/tests/test_osm2world.py`, `python3 scripts/tests/test_merge_survey.py`.
+스킬에 든 시험은 `bash <스킬>/scripts/selftest.sh` 로 한 번에 돈다. 파이썬 시험 둘, 스타터의 문법 검사, 시나리오 아홉 가지를 차례로 돌리고 요약한다. 끝 코드는 실패한 시험의 수다. 크롬이나 시험 도구가 없어 돌리지 못한 시험은 "건너뜀"으로 세고, 실패가 없어도 끝 코드 77 을 낸다. 통과로 세지 않는다. 자기 게임의 시험을 모두 도는 실행기는 9장을 본다.
 사람 눈은 마지막에 화면 몇 장으로 쓴다. 수천 경우는 수치로 센다.
 
 받아들이는 기준: 예외 0, NaN 0, 벽 통과 0, 없는 파일(MISS) 0. 프레임 시간은 지난번과 견준다.
@@ -32,6 +33,8 @@
 | `test_osm2world.py` · `test_merge_survey.py` | 실패 0 |
 
 `seat-check` 는 스타터에 앉은 사람이 없어 재지 않는다. 지난 프로젝트에서만 썼다. [제작 사례]
+
+2027-01-01 에 Windows 11(Git Bash, Python 3.13, Node 26, 설치된 크롬)에서 `selftest.sh` 로 다시 돌렸다. 통과 11, 실패 0, 건너뜀 0, 판정 없음 1(`seat-check`)이고 수치는 위 표와 같았다. 스타터의 `game.js` 에서 `sightBlocked` 조건을 빼고 돌리자 `act-los` 가 실패하고 끝 코드가 1 이었다. 크롬을 찾지 못하게 하고 돌리자 시나리오 아홉 가지가 건너뜀으로 나오고 끝 코드가 77 이었다. 맥과 리눅스에서는 `selftest.sh` 를 돌려 보지 못했다.
 
 ## 2. 실행기 [구현 완료]
 
@@ -53,6 +56,10 @@ TEST_OPTS='{"worlds":["town"],"q":0}' VW=800 VH=500 run-test.sh regression 300
 - [제작 사례] 동시에 도는 수는 메모리로 정한다. 헤드리스 크롬 하나가 0.6~1.9 GB 를 쓴다. 메모리 8 GB 에서 3개를 돌리자 크롬이 메모리 부족으로 죽었다(`Target crashed`). 게임 오류로 오해하기 쉽다. `dmesg` 의 `oom-kill` 로 확인한다. 2개로 줄이고, 남은 메모리가 2.3 GB 보다 적으면 기다리게 했다(`run-test.sh` 의 `SLOTS`, `MINFREE_MB`).
 - 담당이 직접 만든 실행기도 같은 잠금을 쓰게 한다. 잠금을 거치지 않는 실행기 하나가 전체를 죽인다.
 - 실제 흐름 시험은 화질을 낮춰 돌린다(`?q=0`). 높은 화질에서는 헤드리스 크롬이 메모리 부족으로 죽었다.
+- `flock` 이 없는 곳(맥, Windows Git Bash)에서는 차례와 남은 메모리를 보지 않고 바로 돌린다. `SLOTS`, `LOCK_PREFIX`, `MINFREE_MB` 가 쓰이지 않으므로, 여러 담당이 함께 돌릴 때는 띄우는 쪽에서 수를 줄인다. `timeout` 이 없는 곳(맥의 기본 상태)에서는 제한 시간 없이 돈다. 두 경우 모두 그렇다고 한 줄 찍는다. Windows Git Bash 에서 확인했다. 맥에서는 확인하지 못했다.
+- Windows 에서는 크롬을 기본 설치 자리에서 찾는다. 다른 곳에 있으면 `CHROME_PATH` 에 적는다. 제한 시간을 넘기면 끝 코드 124 로 멈추고, 크롬은 몇 초 안에 스스로 끝났다. 임시 프로필 폴더(`playwright_chromiumdev_profile-*`)는 임시 폴더에 남는다.
+- **상황** Git Bash 에 `flock` 이 있으면 시험이 시작되지 않고 빈자리만 기다렸다(가짜 `flock` 을 두어 재현했다). **원인** Git Bash 의 `/proc/meminfo` 에는 `MemAvailable` 줄이 없어 남은 메모리 비교가 늘 거짓이었다. **해결** 값을 읽지 못하면 메모리를 보지 않고 돌린다.
+- **상황** Windows 에서 `test_osm2world.py` 가 `UnicodeEncodeError` 로 멈췄다. `osm2world.py --help`, 인자 없이 부른 `pack_assets.py` 와 `check_glb.py` 도 같았다. **원인** 파이프로 나가는 출력의 기본 인코딩이 cp949 인데 `−`(U+2212)와 `—`(U+2014)가 거기에 없다. **해결** `scripts/` 의 파이썬 도구는 출력을 UTF-8 로 고정한다. Windows 의 `python3` 은 이름만 있고 돌지 않을 수 있어, `selftest.sh` 는 실제로 도는 것을 골라 쓴다.
 
 시나리오는 이렇게 쓴다:
 

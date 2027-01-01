@@ -135,7 +135,7 @@ run-test.sh regression && run-test.sh real
 | `integrate.sh <담당> [파일…]` | 백업 → 복사 → `patch.py` → `mods.js` → 재적용 → 문법 검사. `--rollback <담당>` 으로 되돌린다 |
 | `osm2world.py map.json osmdata.js --origin 위도,경도` | 지도 자료를 게임 좌표와 볼록 조각으로 바꾼다. 안뜰(`holes`)과 일방통행의 방향(`reversed`), 회전교차로를 함께 낸다 |
 | `merge_survey.py bldgdata.js data.json…` | 건물 조사와 가게 전면 조사를 합친다. 근거 등급별 수를 찍는다 |
-| `tests/test_osm2world.py` · `tests/test_merge_survey.py` | 위 두 스크립트의 시험. 합성 자료로 돈다 |
+| `selftest.sh` | 스킬의 시험을 모두 돌린다: `tests/` 둘, 스타터의 문법 검사와 시나리오 아홉 가지. 끝 코드는 실패 수, 건너뛰기만 하면 77 |
 | `blender/make_buildings.py <결과 폴더> [--still]` · `blender/make_vehicles.py <결과 폴더>` | 건물 부품 묶음 9종 · 차량 6종과 거리 시설 10종을 GLB 로 만든다(`PYTHONPATH=<bpy 폴더>` 필요) |
 | `blender/check_glb.py <파일이나 폴더>` | 법선과 어긋난 면, 안팎이 뒤집힌 덩어리, 재질의 불투명도, 삼각형 수를 본다. Blender 없이 돈다 |
 | `pack_assets.py each <원본> <결과>` | 작은 자산 여러 개를 부위별 파일 하나로 묶는다 |
@@ -143,15 +143,15 @@ run-test.sh regression && run-test.sh real
 | `sheet.py 결과.jpg 화면…` | 화면 여러 장을 한 장으로 붙인다(Pillow 필요) |
 | `imgcheck.py 화면…` | 검은 구멍(NaN), 단색, 하얗게 탄 화면을 찾는다. 걸리면 종료 코드 1(OpenCV 필요) |
 
-- Node 18 이상, Python 3.8 이상, 크롬이 필요하다. `run-test.sh` 의 차례 지키기는 `flock` 이 있는 리눅스에서 동작한다.
-- 시험은 게임이 `window.ready`, `window.__g`, `window.__q` 를 내놓아야 돈다. `assets/starter/game.js` 끝부분이 본보기다. 2026-12-25 에 스타터에 시험 아홉 가지를 돌렸다. 여덟 가지가 통과했고 `seat-check` 는 잴 대상이 없었다(`test-deploy.md` 1장).
-- [설계 제안] Blender 로 만든 모델을 스타터에서 조립하는 예제와, 모든 시험을 한 번에 돌리는 스크립트는 아직 없다. 지난 프로젝트에서 쓴 전체 회귀 실행기의 꼴은 `test-deploy.md` 9장에 있다.
+- Node 18 이상, Python 3.8 이상, 크롬이 필요하다. `run-test.sh` 는 `flock` 이 없으면 차례 없이, `timeout` 이 없으면 제한 없이 돈다(`test-deploy.md` 2장).
+- 시험은 게임이 `window.ready`, `window.__g`, `window.__q` 를 내놓아야 돈다. `assets/starter/game.js` 끝부분이 본보기다. 스타터에서는 `seat-check` 만 잴 대상이 없다(`test-deploy.md` 1장).
+- [설계 제안] Blender 모델을 스타터에서 조립하는 예제는 아직 없다. 게임 전체 회귀 실행기의 꼴은 `test-deploy.md` 9장에 있다.
 
 ## 8. 확인하지 못한 것
 
 - 사무용 노트북에서의 실제 프레임 수(2026-12-26 에 내장 그래픽 PC 한 대와 맥 한 대에서만 쟀다. `test-deploy.md` 10장). 고친 발소리와 타격음에 대한 사용자의 판단(미리듣기 파일을 보냈다).
 - 일본어 음성의 읽기가 맞는지(`npc-voice.md` 13장). 진짜 모델로 움직인 인물의 성공률(`npc-agent.md` 12장).
 - 배경음 꾸러미를 맥에서 끝까지 돌리는 것. 아티팩트 안에서 글꼴과 n8ao 가 내려오는지, 브라우저 저장소와 업데이트 때의 스냅숏이 실제로 남는지.
-- `osm2world.py` 를 실제 지도 전체 자료로 돌리는 것(합성 자료 시험은 통과했다). 인계 묶음으로 다른 도구에서 이어서 작업하는 것. 문서의 [설계 제안] 절 전부.
+- `osm2world.py` 를 실제 지도 전체 자료로 돌리는 것(합성 자료 시험은 통과했다). 인계 묶음으로 다른 도구에서 이어서 작업하는 것. `selftest.sh` 를 맥과 리눅스에서 돌리는 것. 문서의 [설계 제안] 절 전부.
 
 확인된 교훈이 생기면 "상황 → 원인 → 해결(수치)" 꼴로 알맞은 문서에 적는다. 비워 둔 자리는 `grep -rn "추가할 자리" references` 로 찾는다.
